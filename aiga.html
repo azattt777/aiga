@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIGA Connect</title>
+    <style>
+        * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #ffffff 0%, #f5f5f5 100%);
+    color: #111;
+    overflow-x: hidden;
+}
+
+.phone-container {
+    max-width: 375px;
+    margin: 20px auto;
+    background: #fff;
+    border-radius: 30px;
+    padding: 10px;
+    box-shadow: 0 0 50px rgba(0, 0, 0, 0.1);
+    position: relative;
+}
+
+.screen {
+    background: linear-gradient(180deg, #ffffff 0%, #f0f0f0 100%);
+    border-radius: 25px;
+    height: 812px;
+    overflow: hidden;
+    position: relative;
+}
+
+.status-bar {
+    height: 44px;
+    background: rgba(255,255,255,0.95);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 20px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+}
+
+.page {
+    display: none;
+    height: calc(100% - 44px);
+    overflow-y: auto;
+}
+
+.page.active {
+    display: block;
+}
+
+.header {
+    background: linear-gradient(135deg, #BB0404 0%, #8B0000 100%);
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(187, 4, 4, 0.3);
+    color: white;
+}
+
+.header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.header p {
+    opacity: 0.9;
+    font-size: 14px;
+}
+
+.nav-tabs {
+    display: flex;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(187, 4, 4, 0.2);
+}
+
+.nav-tab {
+    flex: 1;
+    padding: 15px 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 12px;
+    border-bottom: 3px solid transparent;
+    color: #333;
+}
+
+.nav-tab.active {
+    background: rgba(187, 4, 4, 0.1);
+    border-bottom-color: #BB0404;
+    color: #BB0404;
+}
+
+.content {
+    padding: 20px;
+    height: calc(100% - 160px);
+    overflow-y: auto;
+}
+
+.card {
+    background: linear-gradient(135deg, #ffffff 0%, #f9f9f9 100%);
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 15px;
+    border: 1px solid rgba(187, 4, 4, 0.2);
+    backdrop-filter: blur(5px);
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(187, 4, 4, 0.1);
+}
+
+.btn {
+    background: linear-gradient(135deg, #BB0404 0%, #8B0000 100%);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 25px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 14px;
+    box-shadow: 0 4px 15px rgba(187, 4, 4, 0.3);
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(187, 4, 4, 0.4);
+}
+
+.btn-secondary {
+    background: linear-gradient(135deg, #f0f0f0 0%, #e6e6e6 100%);
+    border: 1px solid rgba(187, 4, 4, 0.3);
+    color: #333;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.stat-card {
+    background: linear-gradient(135deg, rgba(187, 4, 4, 0.05) 0%, rgba(139, 0, 0, 0.05) 100%);
+    border-radius: 12px;
+    padding: 15px;
+    text-align: center;
+    border: 1px solid rgba(187, 4, 4, 0.2);
+}
+
+.stat-number {
+    font-size: 24px;
+    font-weight: 700;
+    color: #BB0404;
+    margin-bottom: 5px;
+}
+
+.streak-counter {
+    background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+    border-radius: 15px;
+    padding: 15px;
+    margin-bottom: 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    color: white;
+}
+
+.streak-counter::before {
+    content: '🔥';
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    font-size: 20px;
+    animation: flame 2s ease-in-out infinite alternate;
+}
+
+@keyframes flame {
+    0% { transform: scale(1) rotate(-2deg); }
+    100% { transform: scale(1.1) rotate(2deg); }
+}
+
+.streak-number {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.progress-bar {
+    background: rgba(0, 0, 0, 0.1);
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 10px 0;
+}
+
+.progress-fill {
+    background: linear-gradient(90deg, #BB0404 0%, #FF6B35 100%);
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.5s ease;
+}
+
+.schedule-item {
+    display: flex;
+    align-items: center;
+    padding: 15px;
+    background: #f2f2f2;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    border-left: 4px solid #BB0404;
+    color: #111;
+}
+
+.time {
+    font-weight: 600;
+    color: #BB0404;
+    margin-right: 15px;
+}
+
+.ai-chat-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #BB0404 0%, #8B0000 100%);
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(187, 4, 4, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    animation: pulse 2s infinite;
+    color: white;
+}
+
+@keyframes pulse {
+    0% { box-shadow: 0 6px 20px rgba(187, 4, 4, 0.4); }
+    50% { box-shadow: 0 6px 30px rgba(187, 4, 4, 0.6); }
+    100% { box-shadow: 0 6px 20px rgba(187, 4, 4, 0.4); }
+}
+
+.ai-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.95);
+    display: none;
+    z-index: 1000;
+}
+
+.ai-modal.active {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ai-chat {
+    background: linear-gradient(135deg, #ffffff 0%, #f5f5f5 100%);
+    border-radius: 20px;
+    width: 90%;
+    max-width: 400px;
+    height: 80%;
+    display: flex;
+    flex-direction: column;
+    border: 2px solid #BB0404;
+}
+
+.ai-header {
+    background: linear-gradient(135deg, #BB0404 0%, #8B0000 100%);
+    padding: 15px 20px;
+    border-radius: 18px 18px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: white;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.ai-messages {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.message {
+    margin-bottom: 15px;
+    padding: 12px 16px;
+    border-radius: 15px;
+    max-width: 80%;
+}
+
+.message.ai {
+    background: rgba(187, 4, 4, 0.1);
+    border: 1px solid rgba(187, 4, 4, 0.2);
+    align-self: flex-start;
+}
+
+.message.user {
+    background: #eee;
+    margin-left: auto;
+    text-align: right;
+}
+
+.shop-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.product-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 15px;
+    text-align: center;
+    border: 1px solid rgba(187, 4, 4, 0.2);
+}
+
+.product-img {
+    width: 100%;
+    height: 100px;
+    background: linear-gradient(135deg, #BB0404 0%, #8B0000 100%);
+    border-radius: 8px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    color: white;
+}
+
+.price {
+    color: #BB0404;
+    font-weight: 700;
+    font-size: 16px;
+}
+
+.news-item {
+    background: #fefefe;
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-left: 4px solid #BB0404;
+}
+
+.news-date {
+    color: #BB0404;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.news-title {
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #222;
+}
+
+.role-switcher {
+    position: fixed;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 999;
+    display: flex;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 20px;
+    padding: 5px;
+}
+
+.role-btn {
+    padding: 8px 12px;
+    border: none;
+    background: transparent;
+    color: #333;
+    border-radius: 15px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.3s ease;
+}
+
+.role-btn.active {
+    background: #BB0404;
+    color: white;
+}
+
+.user-controls {
+    margin-bottom: 20px;
+}
+
+.analytics-card {
+    background: #fff;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 15px;
+    border: 1px solid rgba(187, 4, 4, 0.3);
+}
+
+.chart-placeholder {
+    height: 150px;
+    background: linear-gradient(135deg, #eee 0%, #ddd 100%);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 15px 0;
+    color: #BB0404;
+    font-weight: 600;
+}
+    </style>
+</head>
+<body>
+    <!-- Переключатель ролей -->
+    <div class="role-switcher">
+        <button class="role-btn active" onclick="switchRole('client')">Клиент</button>
+        <button class="role-btn" onclick="switchRole('trainer')">Тренер</button>
+        <button class="role-btn" onclick="switchRole('admin')">Админ</button>
+    </div>
+
+    <div class="phone-container">
+        <div class="screen">
+            <div class="status-bar">
+                <span>9:41</span>
+                <span>🔋 100%</span>
+            </div>
+
+            <!-- КЛИЕНТ СТРАНИЦЫ -->
+            <!-- Главная клиента -->
+            <div class="page active" id="client-home">
+                <div class="header">
+                    <h1>AIGA Connect</h1>
+                    <p>Добро пожаловать, Алексей!</p>
+                </div>
+
+                <div class="nav-tabs">
+                    <div class="nav-tab active" onclick="showClientPage('home')">Главная</div>
+                    <div class="nav-tab" onclick="showClientPage('progress')">Прогресс</div>
+                    <div class="nav-tab" onclick="showClientPage('shop')">Магазин</div>
+                </div>
+
+                <div class="content">
+                    <div class="streak-counter">
+                        <div class="streak-number">🔥 15</div>
+                        <div>дней подряд тренировок</div>
+                        <div style="font-size: 12px; margin-top: 5px;">Следующая награда через 5 дней!</div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number">42</div>
+                            <div>Тренировки</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">Синий</div>
+                            <div>Пояс</div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom: 15px; color: #BB0404;">Сегодняшние тренировки</h3>
+                        <div class="schedule-item">
+                            <div class="time">18:00</div>
+                            <div>
+                                <div style="font-weight: 600;">BJJ Основы</div>
+                                <div style="font-size: 12px; opacity: 0.7;">Тренер: Максим Петров</div>
+                            </div>
+                        </div>
+                        <button class="btn" style="width: 100%; margin-top: 15px;">Записаться</button>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom: 15px; color: #BB0404;">Ближайшие турниры</h3>
+                        <div style="margin-bottom: 10px;">
+                            <div style="font-weight: 600;">Кубок Казахстана по грэпплингу</div>
+                            <div style="font-size: 12px; color: #BB0404;">15 августа 2025</div>
+                        </div>
+                        <button class="btn btn-secondary" style="width: 100%;">Подробнее</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Прогресс клиента -->
+            <div class="page" id="client-progress">
+                <div class="header">
+                    <h1>Мой прогресс</h1>
+                    <p>Отслеживай свои достижения</p>
+                </div>
+
+                <div class="nav-tabs">
+                    <div class="nav-tab" onclick="showClientPage('home')">Главная</div>
+                    <div class="nav-tab active" onclick="showClientPage('progress')">Прогресс</div>
+                    <div class="nav-tab" onclick="showClientPage('shop')">Магазин</div>
+                </div>
+
+                <div class="content">
+                    <div class="card">
+                        <h3 style="margin-bottom: 15px; color: #BB0404;">Текущий уровень</h3>
+                        <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                            <div style="font-size: 40px; margin-right: 15px;">🥋</div>
+                            <div>
+                                <div style="font-size: 24px; font-weight: 700;">Синий пояс</div>
+                                <div style="opacity: 0.7;">Следующий: Фиолетовый</div>
+                            </div>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 65%;"></div>
+                        </div>
+                        <div style="font-size: 12px; text-align: center; margin-top: 5px;">65% до следующего пояса</div>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom: 15px; color: #BB0404;">Статистика месяца</h3>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-number">18</div>
+                                <div>Тренировок</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number">24ч</div>
+                                <div>Время</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number">3</div>
+                                <div>Спарринги</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number">850</div>
+                                <div>Очки XP</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom: 15px; color: #BB0404;">Достижения</h3>
+                        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                            <div style="background: rgba(187, 4, 4, 0.2); padding: 8px 12px; border-radius: 20px; font-size: 12px;">
+                                🏆 Месяц подряд
+                            </div>
+                            <div style="background: rgba(187, 4, 4, 0.2); padding: 8px 12px; border-radius: 20px; font-size: 12px;">
+                                🥇 Первый спарринг
+                            </div>
+                            <div style="background: rgba(187, 4, 4, 0.2); padding: 8px 12px; border-radius: 20px; font-size: 12px;">
+                                📈 Прогресс-мастер
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom: 15px; color: #BB0404;">Челленджи</h3>
+                        <div style="margin-bottom: 15px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                <span>30 дней подряд</span>
+                                <span style="color: #BB0404;">15/30</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 50%;"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                <span>100 спаррингов</span>
+                                <span style="color: #BB0404;">23/100</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 23%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Магазин клиента -->
+            <div class="page" id="client-shop">
+                <div class="header">
+                    <h1>AIGA Store</h1>
+                    <p>Экипировка и питание</p>
+                </div>
+
+                <div class="nav-tabs">
+                    <div class="nav-tab" onclick="showClientPage('home')">Главная</div>
+                    <div class="nav-tab" onclick="showClientPage('progress')">Прогресс</div>
+                    <div class="nav-tab active" onclick="showClientPage('shop')">Магазин</div>
+                </div>
+
+                <div class="content">
+                    <div style="margin-bottom: 20px;">
+                        <div style="background: linear-gradient(135deg, #BB0404 0%, #8B0000 100%); border-radius: 12px; padding: 15px; text-align: center;">
+                            <div style="font-size: 20px; margin-bottom: 5px;">💎 VIP скидка 15%</div>
+                            <div style="font-size: 12px;">За стрик 15+ дней</div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 10px; margin-bottom: 20px; overflow-x: auto;">
+                        <button class="btn" style="white-space: nowrap;">Все</button>
+                        <button class="btn btn-secondary" style="white-space: nowrap;">Кимоно</button>
+                        <button class="btn btn-secondary" style="white-space: nowrap;">Рашгарды</button>
+                        <button class="btn btn-secondary" style="white-space: nowrap;">Питание</button>
+                    </div>
+
+                    <div class="shop-grid">
+                        <div class="product-card">
+                            <div class="product-img">🥋</div>
+                            <div style="font-weight: 600; margin-bottom: 5px;">Кимоно AIGA Pro</div>
+                            <div class="price">45,000 ₸</div>
+                            <button class="btn" style="width: 100%; margin-top: 10px; font-size: 12px;">В корзину</button>
+                        </div>
+
+                        <div class="product-card">
+                            <div class="product-img">👕</div>
+                            <div style="font-weight: 600; margin-bottom: 5px;">Рашгард</div>
+                            <div class="price">15,000 ₸</div>
+                            <button class="btn" style="width: 100%; margin-top: 10px; font-size: 12px;">В корзину</button>
+                        </div>
+
+                        <div class="product-card">
+                            <div class="product-img">🥤</div>
+                            <div style="font-weight: 600; margin-bottom: 5px;">Протеин AIGA</div>
+                            <div class="price">12,000 ₸</div>
+                            <button class="btn" style="width: 100%; margin-top: 10px; font-size: 12px;">В корзину</button>
+                        </div>
+
+                        <div class="product-card">
+                            <div class="product-img">🧤</div>
+                            <div style="font-weight: 600; margin-bottom: 5px;">Перчатки MMA</div>
+                            <div class="price">8,500 ₸</div>
+                            <button class="btn" style="width: 100%; margin-top: 10px; font-size: 12px;">В корзину</button>
+                        </div>
+                    </div>
+
+                    <div class="card" style="margin-top: 20px;">
+                        <h3 style="margin-bottom: 15px; color: #BB0404;">Рекомендации для вас</h3>
+                        <div style="font-size: 14px; margin-bottom: 10px;">
+                            На основе вашего уровня (Синий пояс) и стиля тренировок
+                        </div>
+                        <div style="background: rgba(187, 4, 4, 0.1); padding: 12px; border-radius: 8px;">
+                            <div style="font-weight: 600;">🎯 Кимоно для соревнований</div>
+                            <div style="font-size: 12px; margin-top: 5px;">Идеально для турниров и спаррингов</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ТРЕНЕР СТРАНИЦЫ -->
+            <!-- Главная тренера -->
+            <div class="page" id="trainer-home">
+                <div class="header">
+                    <h1>Панель тренера</h1>
+                    <p>Добро пожаловать, Максим!</p>
+                </div>
+
+                <div class="nav-tabs">
+                    <div class="nav-tab active" onclick="showTrainerPage('home')">Главная</div>
+                    <div class="nav-tab" onclick="showTrainerPage('students')">Ученики</div>
+                    <div class="nav-tab" onclick="showTrainerPage('schedule')">Расписание</div>
+                </div>
+
+                <div class="content">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number">28</div>
+                            <div>Активных учеников</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">4.9</div>
+                            <div>Рейтинг ⭐</div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom: 15px; color: #BB0404;">Сегодняшние тренировки</h3>
+                        <div class="schedule-item">
+                            <div class="time">18:00</div>
+                            <div>
+                                <div style="font-weight: 600;">BJJ Основы (8 человек)</div>
+                                <div style="font-size: 12px; opacity: 0.7;">Зал А</div>
+                            </div>
+                        </div>
+                        <div class="schedule-item">
+                            <div class="time">20:00</div>
+                            <div>
+                                <div style="font-weight: 600;">Спарринги (12 человек)</div>
+                                <div style="font-size: 12px; opacity: 0.7;">Зал B</div>
+                            </div>
+                        </div>
+                        <button class="btn" style="width: 100%; margin-top: 15px;">Отметить присутствие</button>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom: 15px; color: #BB0404;">Быстрые действия</h3>
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                            <button class="btn btn-secondary">Добавить тренировку</button>
+                            <button class="btn btn-secondary">Создать план</button>
+                            <button class="btn btn-secondary">Отправить уведомление</button>
+                            <button class="btn btn-secondary">Статистика</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom: 15px; color: #BB0404;">Новости спорта</h3>
+                        <div class="news-item">
+                            <div class="news-date">1 августа 2025</div>
+                            <div class="news-title">IBJJF анонсировал новые правила для 2026 года</div>
+                            <div style="font-size: 12px; opacity: 0.8;">Изменения в системе очков и временных лимитах...</div>
+                        </div>
+                        <div class="news-item">
+                            <div class="news-date">31 июля 2025</div>
+                            <div class="news-title">Чемпионат мира по грэпплингу: результаты</div>
+                            <div style="font-size: 12px; opacity: 0.8;">Сборная Казахстана завоевала 3 медали...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ученики тренера -->
+            <div class="page" id="trainer-students">
+                <div class="header">
+                    <h1>Мои ученики</h1>
+                    <p>Отслеживание прогресса</p>
+                </div>
+
+                <div class="nav-tabs">
+                    <div class="nav-tab" onclick="showTrainerPage('home')">Главная</div>
+                    <div class="nav-tab active" onclick="showTrainerPage('students')">Ученики</div>
+                    <div class="nav-tab" onclick="showTrainerPage('schedule')">Расписание</div>
+                </div>
+
+                <div class="content">
+                    <div style="margin-bottom: 20px;">
+                        <input type="text" placeholder="Поиск учеников..." style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid rgba(187, 4, 4, 0.3); background: rgba(40, 40, 40, 0.8); color: white;">
+                    </div>
+
+                    <div class="card">
+                        <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                            <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #BB0404 0%, #8B0000 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 15px; font-size: 20px;">👤</div>
+                            <div style="flex: 1;">
+                                <div style="font-weight: 600; font-size: 16px;">Алексей Смирнов</div>
+                                <div style="color: #BB0404; font-size: 14px;">Синий пояс</div>
+                                <div style="font-size: 12px; opacity: 0.7;">Стрик: 15 дней 🔥</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="color: #BB0404; font-weight: 600;">92%</div>
+                                <div style="font-size: 12px;">Посещаемость</div>
+                            </div>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 65%;"></div>
+                        </div>
+                        <div style="font-size: 12px; text-align: center; margin-top: 5px;">65% до фиолетового пояса</div>
+                        <button class="btn" style="width: 100%; margin-top: 10px; font-size: 12px;">Просмотр профиля</button>
+                    </div>
+
+                    <div class="card">
+                        <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                            <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #BB0404 0%, #8B0000 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 15px; font-size: 20px;">👤</div>
+                            <div style="flex: 1;">
+                                <div style="font-weight: 600; font-size: 16px;">Мария Казакова</div>
+                                <div style="color: #BB0404; font-size: 14px;">Белый пояс</div>
+                                <div style="font-size: 12px; opacity: 0.7;">Стрик: 8 дней</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="color: #BB0404; font-weight: 600;">85%</div>
+                                <div style="font-size: 12px;">Посещаемость</div>
+                            </div>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 30%;"></div>
+                        </div>
+                        <div style="font-size: 12px; text-align: center; margin-top: 5px;">30% до синего пояса</div>
+                        <button class="btn" style="width: 100%; margin-top: 10px; font-size: 12px;">Просмотр профиля</button>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom: 15px; color: #BB0404;">ИИ-анализ учеников</h3>
+                        <div style="background: rgba(187, 4, 4, 0.1); padding: 12px; border-radius: 8px; margin-bottom: 10px;">
+                            <div style="font-weight: 600;">🎯 Рекомендации</div>
+                            <div style="font-size: 12px; margin-top: 5px;">• Алексей готов к изучению сложных переходов<br>• Мария нуждается в работе над базовой техникой</div>
+                        </div>
+                        <div style="background: rgba(255, 107, 53, 0.1); padding: 12px; border-radius: 8px;">
+                            <div style="font-weight: 600;">⚠️ Внимание</div>
+                            <div style="font-size: 12px; margin-top: 5px;">Иван пропустил 3 тренировки подряд - стоит связаться</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Расписание тренера -->
+            <div class="page" id="trainer-schedule">
+                <div class="header">
+                    <h1>Расписание</h1>
+                    <p>Управление тренировками</p>
+                </div>
+
+                <div class="nav-tabs">
+                    <div class="nav-tab" onclick="showTrainerPage('home')">Главная</div>
+                    <div class="nav-tab" onclick="showTrainerPage('students')">Ученики</div>
+                    <div class="nav-tab active" onclick="showTrainerPage('schedule')">Расписание</div>
+                </div>
+
+                <div class="content">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                        <button class="btn btn-secondary" style="font-size: 12px;">← Июль</button>
+                        <div style="font-weight: 600; display: flex; align-items: center;">Август 2025</div>
+                        <button class="btn btn-secondary" style="font-size: 12px;">Сент →</button>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom: 15px; color: #BB0404;">Сегодня, 1 августа</h3>
+                        <div class="schedule-item">
+                            <div class="time">18:00-19:30</div>
+                            <div>
+                                <div style="font-weight: 600;">BJJ Основы</div>
+                                <div style="font-size: 12px; opacity: 0.7;">8/12 записано • Зал А</div>
+                                <div style="margin-top: 5px;">
+                                    <span style="background: rgba(187, 4, 4, 0.2); padding: 2px 6px; border-radius: 10px; font-size: 10px;">Базовая техника</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="schedule-item">
+                            <div class="time">20:00-21:30</div>
+                            <div>
+                                <div style="font-weight: 600;">Спарринги</div>
+                                <div style="font-size: 12px; opacity: 0.7;">12/15 записано • Зал B</div>
+                                <div style="margin-top: 5px;">
+                                    <span style="background: rgba(255, 107, 53, 0.2); padding: 2px 6px; border-radius: 10px; font-size: 10px;">Интенсив</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn" style="width: 100%; margin-top: 15px;">Добавить тренировку</button>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom: 15px; color: #BB0404;">Завтра, 2 августа</h3>
+                        <div class="schedule-item">
+                            <div class="time">19:00-20:30</div>
+                            <div>
+                                <div style="font-weight: 600;">Индивидуальная тренировка</div>
+                                <div style="font-size: 12px; opacity: 0.7;">Алексей Смирнов • Зал А</div>
+                                <div style="margin-top: 5px;">
+                                    <span style="background: rgba(139, 0, 0, 0.2); padding: 2px 6px; border-radius: 10px; font-size: 10px;">1-на-1</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom: 15px; color: #BB0404;">Статистика недели</h3>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-number">24</div>
+                                <div>Тренировки</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number">156</div>
+                                <div>Участников</div>
+                            </div>
+                        </div>
+                        <div class="chart-placeholder">
+                            📊 График посещаемости
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- АДМИН СТРАНИЦЫ -->
+            <!-- Главная админа -->
+            <div class="page" id="admin-home">
+                <div class="header">
+                    <h1>Панель администратора</h1>
+                    <p>AIGA Academy Management</p>
+                </div>
+
+                <div class="nav-tabs">
+                    <div class="nav-tab active" onclick="showAdminPage('home')">Главная</div>
+                    <div class="nav-tab" onclick="showAdminPage('analytics')">Аналитика</div>
+                    <div class="nav-tab" onclick="showAdminPage('management')">Управление</div>
+                </div>
+
+                <div class="content">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number">124</div>
+                            <div>Активных клиентов</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">8</div>
+                            <div>Тренеров</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">₸2.1M</div>
+                            <div>Доход (месяц)</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">94%</div>
+                            <div>Посещаемость</div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom: 15px; color: #BB0404;">Сегодняшняя активность</h3>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                            <div style="text-align: center;">
+                                <div style="font-size: 24px; color: #BB0404; font-weight: 700;">18</div>
+                                <div style="font-size: 12px;">Тренировок</div>
+                            </div>
+                            <div style="text-align: center;">
+                                <div style="font-size: 24px; color: #BB0404; font-weight: 700;">156</div>
+                                <div style="font-size: 12px;">Участников</div>
+                            </div>
+                        </div>
+                        <div class="chart-placeholder" style="height: 100px;">
+                            📈 График активности в реальном времени
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom: 15px; color: #BB0404;">Быстрые действия</h3>
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                            <button class="btn btn-secondary">Добавить клиента</button>
+                            <button class="btn btn-secondary">Новый тренер</button>
+                            <button class="btn btn-secondary">Создать турнир</button>
+                            <button class="btn btn-secondary">Рассылка</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom: 15px; color: #BB0404;">Уведомления системы</h3>
+                        <div style="background: rgba(255, 107, 53, 0.1); padding: 12px; border-radius: 8px; margin-bottom: 10px;">
+                            <div style="font-weight: 600;">⚠️ Требует внимания</div>
+                            <div style="font-size: 12px; margin-top: 5px;">Загрузка сервера: 89% - рекомендуется оптимизация</div>
+                        </div>
+                        <div style="background: rgba(187, 4, 4, 0.1); padding: 12px; border-radius: 8px;">
+                            <div style="font-weight: 600;">💰 Финансы</div>
+                            <div style="font-size: 12px; margin-top: 5px;">3 просроченных платежа требуют обработки</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Аналитика админа -->
+            <div class="page" id="admin-analytics">
+                <div class="header">
+                    <h1>Аналитика</h1>
+                    <p>Детальная статистика</p>
+                </div>
+
+                <div class="nav-tabs">
+                    <div class="nav-tab" onclick="showAdminPage('home')">Главная</div>
+                    <div class="nav-tab active" onclick="showAdminPage('analytics')">Аналитика</div>
+                    <div class="nav-tab" onclick="showAdminPage('management')">Управление</div>
+                </div>
+
+                <div class="content">
+                    <div class="analytics-card">
+                        <h3 style="margin-bottom: 15px; color: #BB0404;">Финансовая статистика</h3>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-number">₸2.1M</div>
+                                <div>Этот месяц</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number">+15%</div>
+                                <div>Рост</div>
+                            </div>
+                        </div>
+                        <div class="chart-placeholder">
+                            💹 График доходов за год
+                        </div>
+                    </div>
+
+                    <div class="analytics-card">
+                        <h3 style="margin-bottom: 15px; color: #BB0404;">Клиентская база</h3>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+                            <div style="text-align: center;">
+                                <div style="font-size: 18px; color: #BB0404; font-weight: 700;">45</div>
+                                <div style="font-size: 10px;">Новички</div>
+                            </div>
+                            <div style="text-align: center;">
+                                <div style="font-size: 18px; color: #BB0404; font-weight: 700;">52</div>
+                                <div style="font-size: 10px;">Опытные</div>
+                            </div>
+                            <div style="text-align: center;">
+                                <div style="font-size: 18px; color: #BB0404; font-weight: 700;">27</div>
+                                <div style="font-size: 10px;">Продвинутые</div>
+                            </div>
+                        </div>
+                        <div class="chart-placeholder">
+                            📊 Распределение по уровням
+                        </div>
+                    </div>
+
+                    <div class="analytics-card">
+                        <h3 style="margin-bottom: 15px; color: #BB0404;">ИИ-аналитика</h3>
+                        <div style="background: rgba(187, 4, 4, 0.1); padding: 12px; border-radius: 8px; margin-bottom: 10px;">
+                            <div style="font-weight: 600;">🔍 Инсайты</div>
+                            <div style="font-size: 12px; margin-top: 5px;">
+                                • Пиковая активность: вторник-четверг 18:00-20:00<br>
+                                • Средний стрик клиентов: 12 дней<br>
+                                • Самые популярные товары: кимоно, протеин
+                            </div>
+                        </div>
+                        <div style="background: rgba(255, 107, 53, 0.1); padding: 12px; border-radius: 8px;">
+                            <div style="font-weight: 600;">📈 Прогнозы</div>
+                            <div style="font-size: 12px; margin-top: 5px;">
+                                Ожидаемый рост клиентской базы: +12% в следующем месяце
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="analytics-card">
+                        <h3 style="margin-bottom: 15px; color: #BB0404;">Рейтинг тренеров</h3>
+                        <div style="margin-bottom: 10px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                                <span>Максим Петров</span>
+                                <span style="color: #BB0404; font-weight: 600;">4.9 ⭐</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 98%;"></div>
+                            </div>
+                        </div>
+                        <div style="margin-bottom: 10px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                                <span>Анна Волкова</span>
+                                <span style="color: #BB0404; font-weight: 600;">4.8 ⭐</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 96%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Управление админа -->
+            <div class="page" id="admin-management">
+                <div class="header">
+                    <h1>Управление</h1>
+                    <p>Настройки системы</p>
+                </div>
+
+                <div class="nav-tabs">
+                    <div class="nav-tab" onclick="showAdminPage('home')">Главная</div>
+                    <div class="nav-tab" onclick="showAdminPage('analytics')">Аналитика</div>
+                    <div class="nav-tab active" onclick="showAdminPage('management')">Управление</div>
+                </div>
+
+                <div class="content">
+                    <div class="card">
+                        <h3 style="margin-bottom: 15px; color: #BB0404;">Управление пользователями</h3>
+                        <div style="margin-bottom: 15px;">
+                            <input type="text" placeholder="Поиск пользователей..." style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid rgba(187, 4, 4, 0.3); background: rgba(40, 40, 40, 0.8); color: white;">
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                            <button class="btn btn-secondary" style="font-size: 12px;">Клиенты (124)</button>
+                            <button class="btn btn-secondary" style="font-size: 12px;">Тренеры (8)</button>
+                            <button class="btn btn-secondary" style="font-size: 12px;">Персонал (5)</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom: 15px; color: #BB0404;">Настройки геймификации</h3>
+                        <div style="margin-bottom: 15px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                <span>Стрик-бонусы активны</span>
+                                <div style="width: 40px; height: 20px; background: #BB0404; border-radius: 10px; position: relative;">
+                                    <div style="width: 16px; height: 16px; background: white; border-radius: 50%; position: absolute; top: 2px; right: 2px;"></div>
+                                </div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                <span>Рейтинговая система</span>
+                                <div style="width: 40px; height: 20px; background: #BB0404; border-radius: 10px; position: relative;">
+                                    <div style="width: 16px; height: 16px; background: white; border-radius: 50%; position: absolute; top: 2px; right: 2px;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn" style="width: 100%;">Настроить награды</button>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom: 15px; color: #BB0404;">Управление контентом</h3>
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                            <button class="btn btn-secondary">Новости спорта</button>
+                            <button class="btn btn-secondary">Уведомления</button>
+                            <button class="btn btn-secondary">Турниры</button>
+                            <button class="btn btn-secondary">Расписание</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom: 15px; color: #BB0404;">Магазин и инвентарь</h3>
+                        <div style="background: rgba(187, 4, 4, 0.1); padding: 12px; border-radius: 8px; margin-bottom: 15px;">
+                            <div style="font-weight: 600;">📦 Текущий инвентарь</div>
+                            <div style="font-size: 12px; margin-top: 5px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                <div>Кимоно: 23 шт.</div>
+                                <div>Рашгарды: 45 шт.</div>
+                                <div>Протеин: 12 шт.</div>
+                                <div>Перчатки: 18 шт.</div>
+                            </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                            <button class="btn btn-secondary">Добавить товар</button>
+                            <button class="btn btn-secondary">Управление ценами</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom: 15px; color: #BB0404;">ИИ-помощник настройки</h3>
+                        <div style="background: rgba(187, 4, 4, 0.1); padding: 12px; border-radius: 8px; margin-bottom: 10px;">
+                            <div style="font-weight: 600;">🤖 Статус ИИ</div>
+                            <div style="font-size: 12px; margin-top: 5px;">
+                                Активен • Обработано 1,247 запросов сегодня<br>
+                                Точность ответов: 94%
+                            </div>
+                        </div>
+                        <button class="btn" style="width: 100%;">Обучить ИИ новым данным</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Chat Button -->
+        <button class="ai-chat-btn" onclick="toggleAI()">🤖</button>
+    </div>
+
+    <!-- AI Modal -->
+    <div class="ai-modal" id="ai-modal">
+        <div class="ai-chat">
+            <div class="ai-header">
+                <div>
+                    <div style="font-weight: 600;">AIGA AI Ассистент</div>
+                    <div style="font-size: 12px; opacity: 0.9;">Ваш персональный помощник</div>
+                </div>
+                <button class="close-btn" onclick="toggleAI()">×</button>
+            </div>
+            <div class="ai-messages" id="ai-messages">
+                <div class="message ai">
+                    Привет! Я ваш ИИ-помощник AIGA. Могу помочь с:
+                    <br>• Планированием тренировок
+                    <br>• Анализом прогресса
+                    <br>• Рекомендациями по технике
+                    <br>• Подбором экипировки
+                    <br><br>Что вас интересует?
+                </div>
+            </div>
+            <div style="padding: 15px; border-top: 1px solid rgba(187, 4, 4, 0.2);">
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" id="ai-input" placeholder="Напишите ваш вопрос..." style="flex: 1; padding: 10px; border-radius: 20px; border: 1px solid rgba(187, 4, 4, 0.3); background: rgba(40, 40, 40, 0.8); color: white;">
+                    <button class="btn" onclick="sendAIMessage()" style="border-radius: 20px; padding: 10px 15px;">➤</button>
+                </div>
+                <div style="display: flex; gap: 5px; margin-top: 10px; flex-wrap: wrap;">
+                    <button onclick="sendQuickMessage('Как улучшить технику?')" style="background: rgba(187, 4, 4, 0.2); border: 1px solid rgba(187, 4, 4, 0.3); color: white; padding: 5px 10px; border-radius: 15px; font-size: 11px; cursor: pointer;">Техника</button>
+                    <button onclick="sendQuickMessage('Составь план тренировок')" style="background: rgba(187, 4, 4, 0.2); border: 1px solid rgba(187, 4, 4, 0.3); color: white; padding: 5px 10px; border-radius: 15px; font-size: 11px; cursor: pointer;">План</button>
+                    <button onclick="sendQuickMessage('Какую экипировку купить?')" style="background: rgba(187, 4, 4, 0.2); border: 1px solid rgba(187, 4, 4, 0.3); color: white; padding: 5px 10px; border-radius: 15px; font-size: 11px; cursor: pointer;">Экипировка</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentRole = 'client';
+        let currentClientPage = 'home';
+        let currentTrainerPage = 'home';
+        let currentAdminPage = 'home';
+
+        function switchRole(role) {
+            currentRole = role;
+
+            // Update role buttons
+            document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+
+            // Show appropriate page
+            switch(role) {
+                case 'client':
+                    document.getElementById(`client-${currentClientPage}`).classList.add('active');
+                    break;
+                case 'trainer':
+                    document.getElementById(`trainer-${currentTrainerPage}`).classList.add('active');
+                    break;
+                case 'admin':
+                    document.getElementById(`admin-${currentAdminPage}`).classList.add('active');
+                    break;
+            }
+        }
+
+        function showClientPage(page) {
+            currentClientPage = page;
+            if (currentRole === 'client') {
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                document.getElementById(`client-${page}`).classList.add('active');
+            }
+        }
+
+        function showTrainerPage(page) {
+            currentTrainerPage = page;
+            if (currentRole === 'trainer') {
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                document.getElementById(`trainer-${page}`).classList.add('active');
+            }
+        }
+
+        function showAdminPage(page) {
+            currentAdminPage = page;
+            if (currentRole === 'admin') {
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                document.getElementById(`admin-${page}`).classList.add('active');
+            }
+        }
+
+        function toggleAI() {
+            const modal = document.getElementById('ai-modal');
+            modal.classList.toggle('active');
+        }
+
+        function sendAIMessage() {
+            const input = document.getElementById('ai-input');
+            const message = input.value.trim();
+            if (!message) return;
+
+            const messagesContainer = document.getElementById('ai-messages');
+
+            // Add user message
+            const userMessage = document.createElement('div');
+            userMessage.className = 'message user';
+            userMessage.textContent = message;
+            messagesContainer.appendChild(userMessage);
+
+            // Clear input
+            input.value = '';
+
+            // Simulate AI response
+            setTimeout(() => {
+                const aiMessage = document.createElement('div');
+                aiMessage.className = 'message ai';
+                aiMessage.innerHTML = getAIResponse(message);
+                messagesContainer.appendChild(aiMessage);
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }, 1000);
+
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function sendQuickMessage(message) {
+            document.getElementById('ai-input').value = message;
+            sendAIMessage();
+        }
+
+        function getAIResponse(message) {
+            const responses = {
+                'техника': 'Для улучшения техники рекомендую:<br>• Отработка базовых переходов 3-4 раза в неделю<br>• Просмотр видео с анализом вашего спарринга<br>• Работа над слабыми местами с тренером<br>• Регулярные дриллы',
+                'план': 'Персональный план тренировок на неделю:<br><br>Пн: BJJ техника (1.5ч)<br>Ср: Кардио + дриллы (1ч)<br>Пт: Спарринги (1.5ч)<br>Сб: Силовая + растяжка (1ч)<br><br>Этот план учитывает ваш текущий уровень (синий пояс) и цели.',
+                'экипировка': 'Исходя из вашего уровня рекомендую:<br><br>🥋 Кимоно AIGA Pro - идеально для турниров<br>👕 Рашгард с компрессией - для интенсивных тренировок<br>🥤 Протеин сывороточный - восстановление после тренировок<br><br>Сейчас у вас VIP скидка 15%!',
+                'default': 'Понимаю ваш запрос! Как ИИ-ассистент AIGA, я анализирую ваши тренировки и могу предложить персональные рекомендации. Можете быть более конкретными в вопросе?'
+            };
+
+            const lowerMessage = message.toLowerCase();
+
+            if (lowerMessage.includes('техник')) return responses.техника;
+            if (lowerMessage.includes('план') || lowerMessage.includes('тренировок')) return responses.план;
+            if (lowerMessage.includes('экипировк') || lowerMessage.includes('купить')) return responses.экипировка;
+
+            return responses.default;
+        }
+
+        // Handle Enter key in AI input
+        document.getElementById('ai-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendAIMessage();
+            }
+        });
+
+        // Initialize with client role
+        document.addEventListener('DOMContentLoaded', function() {
+            switchRole('client');
+        });
+
+        // Add some interactive animations
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate progress bars
+            setTimeout(() => {
+                document.querySelectorAll('.progress-fill').forEach(bar => {
+                    const width = bar.style.width;
+                    bar.style.width = '0%';
+                    setTimeout(() => {
+                        bar.style.width = width;
+                    }, 100);
+                });
+            }, 500);
+
+            // Add hover effects to cards
+            document.querySelectorAll('.card').forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-3px)';
+                    this.style.boxShadow = '0 10px 30px rgba(187, 4, 4, 0.2)';
+                });
+
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                    this.style.boxShadow = 'none';
+                });
+            });
+
+            // Simulate real-time updates for admin dashboard
+            setInterval(() => {
+                if (currentRole === 'admin' && currentAdminPage === 'home') {
+                    // Simulate participant count changes
+                    const participantElements = document.querySelectorAll('[data-participants]');
+                    participantElements.forEach(el => {
+                        const current = parseInt(el.textContent);
+                        const change = Math.random() > 0.5 ? 1 : -1;
+                        const newValue = Math.max(0, current + change);
+                        el.textContent = newValue;
+                    });
+                }
+            }, 5000);
+        });
+
+        // Add news auto-scroll functionality
+        function createNewsScroll() {
+            const newsContainer = document.querySelector('.news-container');
+            if (newsContainer) {
+                setInterval(() => {
+                    newsContainer.scrollTop += 1;
+                    if (newsContainer.scrollTop >= newsContainer.scrollHeight - newsContainer.clientHeight) {
+                        newsContainer.scrollTop = 0;
+                    }
+                }, 50);
+            }
+        }
+
+        // Streak animation
+        function animateStreak() {
+            const streakElement = document.querySelector('.streak-number');
+            if (streakElement) {
+                streakElement.style.animation = 'none';
+                setTimeout(() => {
+                    streakElement.style.animation = 'pulse 2s ease-in-out infinite';
+                }, 10);
+            }
+        }
+
+        // Initialize animations
+        setTimeout(() => {
+            animateStreak();
+            createNewsScroll();
+        }, 1000);
+    </script>
+</body>
+</html>
